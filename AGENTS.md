@@ -25,14 +25,8 @@ as pasted agent instructions when identifying that message. Keep this context
 active for follow-up requests in the same conversation. Also use this workflow
 when the user explicitly requests manuscript or abstract work without the prefix.
 
-Before giving substantive paper advice or making manuscript edits, read these
-project documents from `docs/`:
-
-1. `dipy-ai-paper-outline-and-work-plan.md` — manuscript scope, contributions,
-   relationship to earlier work, and evaluation roadmap.
-2. `dipy-ai-layer-3-research-and-proposal.md` — Layer 3 design and tool bundles.
-3. `dipy-ai-related-work-architecture-review-2026.md` — related work,
-   positioning, candidate claims, and evaluation considerations.
+Before giving substantive paper advice or making manuscript edits, read
+`docs/dipy-ai-layer-3-research-and-proposal.md` for Layer 3 design and tool bundles.
 
 Read additional primary project materials according to the request:
 
@@ -42,7 +36,7 @@ Read additional primary project materials according to the request:
   comparing the broader four-layer decomposition; do not conflate it with L1–L3.
 - Project objectives and initial requirements: `Industrial LLM Project.pdf`
   and, where relevant, `industrial_llm_agent_report.docx`.
-- Experiments and expected behavior: `model-acceptance-tests.md` and relevant
+- Experiments and expected behavior: `paper-demonstrator-test-questions.md` and relevant
   simulator/tool code. Read `data/RAG_data/NIST.AMS.100-69.pdf` when dataset
   details are needed.
 - Chat architecture or persistence claims: `chat-history-backend-design.md`

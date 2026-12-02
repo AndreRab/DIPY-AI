@@ -29,7 +29,7 @@ The Layer 3 direction is a controlled LLM pipeline: an incoming question or even
 
 - [Reproduce the LPBF case study](scripts/README.md) — run instructions for both models and links to the inputs, prompts, and recorded responses.
 - [Layer 3 research and architecture proposal](docs/dipy-ai-layer-3-research-and-proposal.md) — related work, architectural decisions, and proposed tool bundles.
-- [Model acceptance tests](docs/model-acceptance-tests.md) — test criteria, corruption scenarios, and prompt/expected-result chains.
+- [Demonstrator test questions](docs/paper-demonstrator-test-questions.md) — scenario prompts and assessment criteria.
 - [Data overview notebook](data/data_overview.ipynb) — notes on the LPBF datasets, their fields, and possible uses.
 - [NIST AMS 100-69 dataset](https://data.nist.gov/od/id/mds2-3761) — the main example dataset currently used for exploration.
 
@@ -40,7 +40,7 @@ The attached project documents provide background and research direction. The re
 ```text
 .
 ├── data/             # NIST CSV data, RAG source PDFs, and local vector index
-├── docs/             # research, design notes, and model acceptance tests
+├── docs/             # research, design notes, and demonstrator test questions
 ├── frontend/         # React / Vite web application
 ├── scripts/dev.py    # starts and stops both development servers
 ├── src/dipy_ai/      # FastAPI, workflow agent, domain tools, and simulators
@@ -178,8 +178,8 @@ read the simulator's latest state. The UI retains the last 100 states, while
 the workflow's history tool supplies the last 10. The backend currently keeps
 one shared agent conversation; starting a simulation does not clear that chat.
 For independent acceptance cases, restart the backend to reset conversation
-context. Follow the [model acceptance tests](docs/model-acceptance-tests.md)
-for prompt chains and expected results.
+context. See the [demonstrator test questions](docs/paper-demonstrator-test-questions.md)
+for prompt chains and assessment criteria.
 
 Press `Ctrl+C` in the terminal running `make dev` to stop both servers.
 

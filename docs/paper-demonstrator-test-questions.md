@@ -2,8 +2,8 @@
 
 This test plan covers baseline replay and three perturbation scenarios. The
 questions are in English for use in the manuscript. This document describes
-planned tests. The full protocol and edge cases are in
-[model-acceptance-tests.md](model-acceptance-tests.md).
+planned tests. See [the reproduction guide](../scripts/README.md) for the
+scripted comparison reported in the manuscript.
 
 ## Preparation and recording
 
@@ -22,7 +22,7 @@ planned tests. The full protocol and edge cases are in
    in `B01-r1.png`, `r1` denotes the first repetition. Capture the question,
    answer, and relevant measurements. For longer answers, use sequentially
    numbered screenshots.
-6. Under the full protocol, repeat each scenario three times with the same
+6. For repeated testing, run each scenario three times with the same
    input state and empty conversation history. Retain errors as well. If you
    run a scenario once, report it as a single example.
 
