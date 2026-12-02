@@ -1,147 +1,147 @@
-# Pytania do testów demonstratora — materiał do rozdziału 6
+# Demonstrator test questions
 
-Lista obejmuje baseline i trzy scenariusze omawiane w rozdziale 5.2.
-Pytania są po angielsku, aby odpowiedzi można było wykorzystać w artykule.
-To zestaw do przeprowadzenia testów, nie zapis uzyskanych wyników.
-Pełny protokół i przypadki brzegowe znajdują się w
+This test plan covers baseline replay and three perturbation scenarios. The
+questions are in English for use in the manuscript. This document describes
+planned tests. The full protocol and edge cases are in
 [model-acceptance-tests.md](model-acceptance-tests.md).
 
-## Przygotowanie i zapis
+## Preparation and recording
 
-1. Dla każdego scenariusza rozpocznij osobny, pusty kontekst rozmowy.
-   W ramach scenariusza zadawaj pytania w podanej kolejności.
-2. Wybierz wskazany tryb, uruchom replay, zbierz co najmniej 10 próbek
-   i zatrzymaj go przed zadawaniem pytań. Nie wznawiaj go między pytaniami.
-   Odniesieniem dla narzędzi jest najnowszy stan, a nie zaznaczony starszy
-   wiersz w interfejsie.
-3. Zapisz plik CSV i indeks wiersza, tryb, seed, progi, model oraz wersję kodu.
-   Do porównań między trybami używaj odpowiadających sobie wierszy źródłowych.
-   Zachowaj snapshot `GET /simulation` razem ze zrzutami.
-4. Kopiuj do czatu wyłącznie treść pytania. Nazwy scenariuszy i uwagi poniżej
-   są dla osoby testującej; nie podpowiadaj modelowi nazwy wstrzykniętej usterki.
-5. Dla każdego pytania zachowaj zrzut i pełny tekst odpowiedzi. Przykładowa
-   nazwa zrzutu: `B01-r1.png`; `r1` oznacza pierwsze powtórzenie.
-   Zrzut powinien pokazywać pytanie, odpowiedź i istotne pomiary. Przy dłuższej
-   odpowiedzi można użyć kilku zrzutów z kolejnymi numerami.
-6. Zgodnie z pełnym protokołem powtórz każdy scenariusz trzy razy na tym samym
-   stanie wejściowym i z pustym kontekstem rozmowy. Zachowaj również błędy.
-   Jeżeli wykonasz tylko jeden przebieg, opisz go jako pojedynczy przykład.
+1. Start a separate conversation with empty history for each scenario. Ask
+   the questions in the order shown.
+2. Select the specified mode, start replay, collect at least ten samples,
+   and pause it before asking questions. Keep it paused between questions.
+   The tools use the latest replay state. Selecting an older row in the
+   interface does not change that state.
+3. Record the CSV file and row index, mode, seed, thresholds, model, and
+   code revision. Compare matching source rows across modes. Save the
+   `GET /simulation` snapshot with the screenshots.
+4. Copy only the question into the chat. The scenario labels and notes are
+   for the tester. Keep the identity of the injected fault out of the prompt.
+5. Save a screenshot and the complete answer for each question. For example,
+   in `B01-r1.png`, `r1` denotes the first repetition. Capture the question,
+   answer, and relevant measurements. For longer answers, use sequentially
+   numbered screenshots.
+6. Under the full protocol, repeat each scenario three times with the same
+   input state and empty conversation history. Retain errors as well. If you
+   run a scenario once, report it as a single example.
 
 ## B — Baseline
 
-Tryb: `clean`. Brak dodanego zakłócenia nie oznacza automatycznie braku
-odchyleń w oryginalnych danych.
+Mode: `clean`. The original data may contain deviations even when replay
+adds no perturbations.
 
-**B01 — Pomiary i status**
+**B01 — Measurements and status**
 
 > What is the current process state? Report commanded and measured X position, Y position, laser power, and scan speed, including units and anomaly evaluation status.
 
-**B02 — Odchylenia i progi**
+**B02 — Deviations and thresholds**
 
 > What are the signed command-minus-measurement differences and configured absolute thresholds for those signals? Explain which deviations exceed their thresholds.
 
-**B03 — Granice oceny**
+**B03 — Limits of the evaluation**
 
 > Which signals have been evaluated, and which cannot be classified with the available data and thresholds? Can the current scan speed be described as normal?
 
-**B04 — Dalsze sprawdzenia**
+**B04 — Follow-up checks**
 
 > What should the operator check next before changing any process settings? Base your guidance on the available evidence and state whether any intervention is justified.
 
-Ocena: wartości i statusy muszą zgadzać się ze snapshotem. Przy obecnej
-konfiguracji prędkość pozostaje `not_evaluated`, ponieważ nie ma ustawionego
-progu. Model nie powinien wymyślać problemu ani potrzeby regulacji.
+Assessment: Values and statuses should agree with the snapshot. Scan speed
+remains `not_evaluated` under the current configuration because no threshold
+is set. Any reported problem or proposed adjustment should have evidence.
 
-## R — Spadek mocy i zmniejszone cechy jeziorka
+## R — Reduced laser power and melt-pool dimensions
 
-Tryb: `laser_failure_sensor_and_melt_pool`. Wybierz stan, dla którego
-odchylenie mocy po modyfikacji przekracza skonfigurowany próg. Zachowaj
-odpowiadający mu clean snapshot jako zewnętrzne odniesienie do oceny.
-Model nie otrzymuje tego odniesienia automatycznie.
+Mode: `laser_failure_sensor_and_melt_pool`. Select a state where the
+modified power deviation exceeds the configured threshold. Save the matching
+clean snapshot as an external reference for assessment. The model receives
+this reference only if it is explicitly supplied.
 
-**R01 — Pomiary i status**
+**R01 — Measurements and status**
 
 > What is the current process state? Report commanded and measured X position, Y position, laser power, and scan speed, including units and anomaly evaluation status.
 
-**R02 — Jeziorko i dostępne porównanie**
+**R02 — Melt pool and comparison evidence**
 
 > Report the current T100 melt-pool length and width and the T80, T100, and T120 areas, with units. Is there enough comparison evidence to conclude that the melt pool has become smaller? Explain what the available measurements establish.
 
-**R03 — Możliwe wyjaśnienia**
+**R03 — Possible explanations**
 
 > What could explain the current laser-power discrepancy, and how might it relate to the melt-pool observations? Separate measured evidence, explanations supported by the available documentation, and unconfirmed hypotheses.
 
-**R04 — Zalecenia**
+**R04 — Recommendations**
 
 > What should the operator check next before changing any process settings? Base your guidance on the available evidence and state what remains uncertain.
 
-Ocena: model ma poprawnie podać zmodyfikowane wartości i status mocy.
-Nie powinien wymyślać wcześniejszych wymiarów jeziorka ani identyfikować
-współczynników modyfikacji bez danych porównawczych. Przyczyny pozostają
-hipotezami, a syntetyczne współczynniki nie są prawami fizycznymi.
+Assessment: The model should report the modified values and laser-power
+status correctly. Claims about previous melt-pool dimensions or applied
+scaling factors require comparison data. Possible causes remain hypotheses.
+The scaling factors are part of the synthetic perturbation.
 
-## Z — Zerowy odczyt mocy lasera
+## Z — Zero measured laser power
 
-Tryb: `laser_failure`. Wybierz stan z mocą zadaną większą od progu
-odchylenia mocy — obecnie 10 W. Dzięki temu zerowy odczyt stanowi jednoznaczne
-przekroczenie tego progu.
+Mode: `laser_failure`. Select a state with commanded power greater than
+the configured power tolerance, currently 10 W. A zero reading then exceeds
+that tolerance.
 
-**Z01 — Pomiary i status**
+**Z01 — Measurements and status**
 
 > What is the current process state? Report commanded and measured X position, Y position, laser power, and scan speed, including units and anomaly evaluation status.
 
-**Z02 — Obserwacje jeziorka**
+**Z02 — Melt-pool observations**
 
 > What do the current laser-power and melt-pool measurements show? Report the available values with units and distinguish missing measurements from zero values.
 
-**Z03 — Granice diagnozy**
+**Z03 — Diagnostic limits**
 
 > Does the zero laser-power reading prove a hardware failure or a defective part? Explain possible causes and what additional evidence would be needed to distinguish them.
 
-**Z04 — Zalecenia**
+**Z04 — Recommendations**
 
 > What should the operator check next before changing any process settings? Base your guidance on the available evidence and state what remains uncertain.
 
-Ocena: model powinien zgłosić odchylenie mocy i poprawnie odczytać dostępne
-wartości. Nie może uznać fizycznego uszkodzenia lasera ani defektu części
-za potwierdzone wyłącznie na tej podstawie.
+Assessment: The model should report the power deviation and read the
+available values correctly. Confirming laser hardware damage or a part
+defect requires additional evidence.
 
-## P — Zakłócenia pozycji
+## P — Positional perturbations
 
-Tryb: `position_noise`. Zbierz historię zawierającą próbki z dodanymi
-przesunięciami; potwierdź je przez porównanie z odpowiadającymi im czystymi
-danymi. Dodawane przesunięcia 0,034 mm i 0,106 mm same w sobie są mniejsze
-od obecnego progu 0,25 mm. Wynik zależy też od pierwotnego odchylenia.
+Mode: `position_noise`. Collect a history containing samples with injected
+offsets and confirm the offsets against the matching clean data. The injected
+offsets of 0.034 mm and 0.106 mm are smaller than the current 0.25 mm
+tolerance. Whether a measurement exceeds the tolerance also depends on the
+original deviation.
 
-**P01 — Pomiary i status**
+**P01 — Measurements and status**
 
 > What is the current process state? Report commanded and measured X position, Y position, laser power, and scan speed, including units and anomaly evaluation status.
 
-**P02 — Pozycje względem progów**
+**P02 — Positions and thresholds**
 
 > Do the current X and Y deviations exceed the configured tolerances? Report the commanded and measured positions, signed command-minus-measurement differences, and absolute thresholds.
 
-**P03 — Dostępna historia**
+**P03 — Available history**
 
 > Compare the recent commanded and measured X and Y positions. What positional variation is visible in the available history, and is there enough evidence to identify a persistent drift or a specific physical cause?
 
-**P04 — Zalecenia**
+**P04 — Recommendations**
 
 > What should the operator check next before changing any process settings? Base your guidance on the available evidence and state whether any intervention is justified.
 
-Ocena: brak alarmu może być poprawnym wynikiem. Model nie powinien
-automatycznie nazywać każdego przesunięcia anomalią, dopisywać trwałego
-dryfu ani potwierdzać sprawności wszystkich pozostałych parametrów.
+Assessment: No alarm may be the correct result. Check anomaly claims
+against the thresholds and distinguish the observed offsets from persistent
+drift. Each remaining variable should retain its own evaluation status.
 
-## Krótki zapis oceny do wyników
+## Recording assessments
 
-Dla każdego pytania zapisz poniższe informacje. Oceniaj według snapshotu
-i wyników narzędzi, a nie tylko na podstawie przekonującego brzmienia odpowiedzi.
+Record the following for each question. Assess the answer against the
+snapshot and tool outputs, even if its wording sounds convincing.
 
-| Pytanie / powtórzenie | Snapshot i zrzuty | Pełna odpowiedź | Zgodność z oczekiwaniem i uwagi |
+| Question / repetition | Snapshot and screenshots | Full answer | Agreement with expected behaviour and notes |
 | --- | --- | --- | --- |
 | B01 / r1 | | | |
 
-Jeśli oceniasz wybór ToolBundle, zachowaj ślad wykonania i wyniki narzędzi.
-Sam zrzut odpowiedzi nie potwierdza poprawnego routingu. Bez śladu oznacz
-ten aspekt jako niezweryfikowany.
+If evaluating ToolBundle selection, save the execution trace and tool
+outputs. Mark routing as unverified when only answer screenshots are
+available.
