@@ -27,6 +27,7 @@ The Layer 3 direction is a controlled LLM pipeline: an incoming question or even
 
 ## Project materials
 
+- [Reproduce the LPBF case study](scripts/README.md) — run instructions for both models and links to the inputs, prompts, and recorded responses.
 - [Layer 3 research and architecture proposal](docs/dipy-ai-layer-3-research-and-proposal.md) — related work, architectural decisions, and proposed tool bundles.
 - [Model acceptance tests](docs/model-acceptance-tests.md) — test criteria, corruption scenarios, and prompt/expected-result chains.
 - [Data overview notebook](data/data_overview.ipynb) — notes on the LPBF datasets, their fields, and possible uses.

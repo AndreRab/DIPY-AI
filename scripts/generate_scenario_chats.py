@@ -12,7 +12,7 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = "openai/gpt-oss-20b"
+MODELS = ("openai/gpt-oss-20b", "openai/gpt-oss-120b")
 MAX_ATTEMPTS = 5
 RETRY_DELAY_SECONDS = 60
 SCENARIO_MODES = {
@@ -59,7 +59,7 @@ def frozen_simulator(data_folder: Path, mode: str, seed: int, steps: int):
         simulator.data.close()
 
 
-def build_agent(simulator: Any, config: Any):
+def build_agent(simulator: Any, config: Any, model: str):
     """Use the application's actual routing, tools, retrieval, and prompts."""
     from dipy_ai.agent import WorkflowAgent
     from dipy_ai.tools import generate_tool_bundles
@@ -67,7 +67,7 @@ def build_agent(simulator: Any, config: Any):
     return WorkflowAgent(
         api_key=config.API_KEY,
         base_url=config.BASE_URL,
-        model_name=MODEL,
+        model_name=model,
         system_prompt_final_answer=config.SYSTEM_PROMPT_FINAL_ANSWER,
         system_prompt_tool_selection=config.SYSTEM_PROMPT_TOOL_SELECTION,
         tool_bundles=generate_tool_bundles(simulator, config.ANOMALY_THRESHOLDS),
@@ -132,7 +132,8 @@ def save_transcript(path: Path, messages: list[dict[str, str]], *, overwrite: bo
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-dir", type=repository_path, default=ROOT / "outputs/20b-model")
-    parser.add_argument("--output-dir", type=repository_path, default=ROOT / "outputs/120b-model")
+    parser.add_argument("--model", choices=MODELS, default=MODELS[0])
+    parser.add_argument("--output-dir", type=repository_path, help="Defaults to a model-specific reproduction directory under outputs/.")
     parser.add_argument("--scenarios", nargs="+", choices=SCENARIO_MODES, default=list(SCENARIO_MODES))
     parser.add_argument("--steps", type=int, default=10, help="Freeze each replay after this many samples (minimum: 10).")
     parser.add_argument("--seed", type=int, help="Override SIMULATOR_SEED from config/.env.")
@@ -140,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Check questions and replay inputs without model/embedding calls or file writes.")
     parser.add_argument("--overwrite", action="store_true", help="Replace completed output transcripts from an earlier run.")
     args = parser.parse_args(argv)
+    if args.output_dir is None:
+        args.output_dir = ROOT / "outputs" / f"reproduction-{args.model.split('/')[-1]}"
     if args.steps < 10:
         parser.error("--steps must be at least 10 so history tools have ten samples")
     if args.input_dir.resolve() == args.output_dir.resolve():
@@ -163,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
             if path.exists() and not args.overwrite:
                 parser.error(f"{path} already exists; use --overwrite or another --output-dir")
 
-    print(f"Model: {MODEL}; seed: {seed}; samples per scenario: {args.steps}", flush=True)
+    print(f"Model: {args.model}; seed: {seed}; samples per scenario: {args.steps}", flush=True)
     print("Same questions and JSON format; original screenshot tool inputs are not replayed.", flush=True)
     # Prepare every replay before making provider calls, catching data errors first.
     with ExitStack() as stack:
@@ -183,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
         args.output_dir.mkdir(parents=True, exist_ok=True)
         for name, simulator in simulators.items():
             print(f"\n{name}: {SCENARIO_MODES[name]}", flush=True)
-            agent = build_agent(simulator, config)
+            agent = build_agent(simulator, config, args.model)
             messages = run_scenario(agent, questions[name], name)
             path = args.output_dir / f"{name}.json"
             save_transcript(path, messages, overwrite=args.overwrite)
